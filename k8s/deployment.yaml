@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hola-python-api
+  namespace: sre-lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hola-python-api
+  template:
+    metadata:
+      labels:
+        app: hola-python-api
+    spec:
+      containers:
+        - name: api
+          image: localhost/hola-python-api:0.1
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef:
+                name: hola-python-config
+          ports:
+            - containerPort: 8000
+          startupProbe:
+            httpGet:
+              path: /
+              port: 8000
+            periodSeconds: 2
+            failureThreshold: 30
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 2
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 256Mi
